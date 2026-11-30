@@ -74,7 +74,7 @@ body.meet .app{grid-template-columns:1fr}body.meet aside{display:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
 @media (max-width:1000px){.grid2{grid-template-columns:1fr}}
 @media (max-width:600px){.tt th,.tt td{padding:8px 4px}.tt td{font-size:14px}.tt th.c,.tt td.c{min-width:44px}.hide-sm{display:none}}
-.phead,#printall{display:none}
+.phead,#printall,.ponly{display:none}
 .modal{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}.modal[hidden]{display:none}
 .mbox{background:#fff;border-radius:28px;padding:18px;max-width:480px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(15,23,42,.3)}
 .mbox img{display:block;max-width:100%;max-height:calc(100vh - 190px);margin:0 auto;border-radius:16px;border:1px solid var(--line)}
@@ -89,7 +89,16 @@ body.meet .app{grid-template-columns:1fr}body.meet aside{display:none}
  .phead{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:12px;font-size:11px;color:var(--mut)}.phead b{color:var(--ink)}
  .top{margin-bottom:10px}.top h2{font-size:22px}
  .stats{grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}.stat .v{font-size:26px}
- .t td{padding:5px 8px;font-size:13px}.t .nota{font-size:18px}.t .falta{font-size:16px}.tt td{font-size:12px;padding:4px 6px}
+ .tt td{font-size:12px;padding:4px 6px}
+ /* boletim do aluno: cabe em uma folha A4 (gráficos de evolução ficam só na tela; as notas anteriores viram colunas) */
+ #evo{display:none!important}
+ .stats{margin-bottom:8px}.stat .l{font-size:11px}.stat .v{font-size:22px;margin:0}.stat .n{font-size:11px}
+ .alert{padding:8px 14px}.alert ul{margin:2px 0 0}.alert li{font-size:11px;line-height:1.35}
+ .card.tab1{margin-top:8px!important;padding:8px 14px}.card.tab1 h3{font-size:13px;margin-bottom:4px}
+ .t th{padding:0 6px 3px;font-size:10px}.t td{padding:2px 6px;font-size:12px;line-height:1.3}.t th.c,.t td.c{width:80px}
+ .t .nota{font-size:15px}.t .falta{font-size:13px}.t .falta small{display:inline;margin-left:4px;font-size:9px}
+ .t th.ponly,.t td.ponly{display:table-cell;width:52px;font-size:12px;font-weight:600}.t span.ponly{display:inline}
+ .leg{margin-top:6px;font-size:10px;gap:2px 12px}
  .card h3{margin-bottom:8px}.scroll{overflow:visible}.grid2{grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
  body.pall .app{display:none!important}body.pall #printall{display:block}
  .pg{break-after:page}.pg:last-child{break-after:auto}
@@ -477,6 +486,9 @@ function corpo(a){
   const m=med(a);
   const {b:baixas,fb,fa}=atencao(a);
   const codes=new Set();
+  // notas dos bimestres anteriores (até 3): colunas que aparecem só no papel, no lugar dos gráficos
+  const prev=cur().periods.slice(0,pi).slice(-3),ka=norm(a.nome);
+  const ant=i=>prev.map(p=>{const x=p.data.idx.get(ka),si=p.data.subIdx.get(norm(subs[i].nome));const raw=x&&si!==undefined?x.d[si].m:null,v=num(raw);return `<td class="c ponly" style="color:${v!==null?cor(v):'var(--mut)'}">${v!==null?esc(raw):raw&&raw!=='-'?esc(raw):'—'}</td>`}).join('');
   const rows=a.d.map((d,i)=>{
     const v=num(d.m),raw=d.m;
     let nota;
@@ -485,7 +497,7 @@ function corpo(a){
     else nota=`<td class="c nota" style="color:var(--mut)">—</td>`;
     const f=d.f,ac=d.ac||0,au=subs[i].aulas;
     const notas=[ac?`${ac} compensada${ac==1?'':'s'}`:'',au&&f!==null?`de ${au} aulas`:''].filter(Boolean).join(' · ');
-    return `<tr><td>${esc(subs[i].nome)}</td>${nota}<td class="c falta ${f?'':'z'}">${f===null?'—':f}${notas?`<small>${notas}</small>`:''}</td></tr>`}).join('');
+    return `<tr><td>${esc(subs[i].nome)}</td>${ant(i)}${nota}<td class="c falta ${f?'':'z'}">${f===null?'—':f}${notas?`<small>${notas}</small>`:''}</td></tr>`}).join('');
   let msg;
   if(!ativo(a)) msg=`<div class="card alert"><b>Situação: ${esc(a.sit)}</b><div class="n">Dados conforme registro do mapão.</div></div>`;
   else if(baixas.length||(fa!==null&&fa<FREQ_MIN)||(fb!==null&&fb<FREQ_MIN)) msg=`<div class="card alert"><b>Pontos de atenção</b><ul>${baixas.map(x=>`<li>${esc(x.n)}: nota <b>${esc(fmt(x.v))}</b> (abaixo de ${esc(fmt(PASS))})</li>`).join('')}${fa!==null&&fa<FREQ_MIN?`<li>Frequência anual de <b>${fmtPct(fa)}</b> (mínimo exigido: ${FREQ_MIN}%)</li>`:''}${fb!==null&&fb<FREQ_MIN?`<li>Frequência no período de <b>${fmtPct(fb)}</b></li>`:''}</ul></div>`;
@@ -498,7 +510,7 @@ function corpo(a){
   ].join('');
   return `<div class="stats">${stats}</div>
   ${msg}
-  <div class="card" style="margin-top:14px"><h3>Nota e faltas por disciplina</h3><table class="t"><thead><tr><th>Disciplina</th><th class="c">Nota</th><th class="c">Faltas</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="card tab1" style="margin-top:14px"><h3>Nota e faltas por disciplina</h3><table class="t"><thead><tr><th>Disciplina</th>${prev.map(p=>`<th class="c ponly">${esc(p.curto)}</th>`).join('')}<th class="c">Nota${prev.length?`<span class="ponly"> ${esc(per().curto)}</span>`:''}</th><th class="c">Faltas</th></tr></thead><tbody>${rows}</tbody></table>
    <div class="leg"><span><b style="color:var(--ok)">■</b> ${esc(fmt(bom()))} ou mais</span><span><b style="color:var(--warn)">■</b> ${esc(fmt(PASS))} a ${esc(fmt(bom()-0.1))}</span><span><b style="color:var(--bad)">■</b> abaixo de ${esc(fmt(PASS))}</span><span>— sem nota lançada</span>${legTxt}</div></div>`;
 }
 function bindTools(){

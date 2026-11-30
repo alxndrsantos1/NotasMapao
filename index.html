@@ -64,7 +64,36 @@ table.t{width:100%;border-collapse:collapse}
 .hint{color:var(--mut);font-size:12px;text-align:center;margin-top:14px}
 body.meet .app{grid-template-columns:1fr}body.meet aside{display:none}
 @media (max-width:760px){.app{grid-template-columns:1fr;height:auto}aside{max-height:40vh}main{padding:16px}.nav{padding:0 14px}.brand{font-size:16px}.navlink span{display:none}.navlink{padding:8px 10px}}
-@media print{body{background:#fff}body::before,body::after{display:none}.nav,aside,.tools,.hint,.tabs{display:none}.app{display:block;height:auto}main{padding:0;overflow:visible}.card{break-inside:avoid;box-shadow:none}}
+/* relatório da turma, cartão e impressão */
+.tools{flex-wrap:wrap}
+.vt{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 12px 8px;padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--acc2);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.vt:hover{border-color:var(--acc)}.vt.on{background:var(--acc);border-color:var(--acc);color:#fff}.vt svg{width:16px;height:16px;flex:none}
+.lk{border:0;background:none;padding:0;font:inherit;color:var(--acc2);font-weight:700;cursor:pointer;text-align:left}.lk:hover{text-decoration:underline}
+.tt td{font-size:15px;padding:9px 8px;vertical-align:middle}.tt th.c,.tt td.c{width:auto;min-width:64px}.tt td small{font-size:12px}
+.dist{display:flex;height:10px;border-radius:99px;background:var(--soft);overflow:hidden;min-width:90px}.dist i{display:block;height:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+@media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+@media (max-width:600px){.tt th,.tt td{padding:8px 4px}.tt td{font-size:14px}.tt th.c,.tt td.c{min-width:44px}.hide-sm{display:none}}
+.phead,#printall{display:none}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:28px;padding:18px;max-width:480px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(15,23,42,.3)}
+.mbox img{display:block;max-width:100%;max-height:calc(100vh - 190px);margin:0 auto;border-radius:16px;border:1px solid var(--line)}
+.mtools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+@media print{
+ @page{size:A4;margin:12mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff;font-size:12px}body::before,body::after{display:none}
+ .nav,aside,.tools,.hint,.tabs,.foot,.toast,.modal,.evotop label,.evo .b{display:none!important}
+ .app{display:block;height:auto}main{padding:0;overflow:visible}
+ .card{break-inside:avoid;box-shadow:none;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.card.evo{break-inside:auto}
+ .phead{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:12px;font-size:11px;color:var(--mut)}.phead b{color:var(--ink)}
+ .top{margin-bottom:10px}.top h2{font-size:22px}
+ .stats{grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}.stat .v{font-size:26px}
+ .t td{padding:5px 8px;font-size:13px}.t .nota{font-size:18px}.t .falta{font-size:16px}.tt td{font-size:12px;padding:4px 6px}
+ .card h3{margin-bottom:8px}.scroll{overflow:visible}.grid2{grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+ body.pall .app{display:none!important}body.pall #printall{display:block}
+ .pg{break-after:page}.pg:last-child{break-after:auto}
+}
 /* tela inicial */
 .up{min-height:calc(100vh - var(--navh));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px 20px}
 .up[hidden],.app[hidden]{display:none}
@@ -114,6 +143,7 @@ aside select{margin:0 12px 8px}
 <aside>
  <h1 id="ttl"></h1><div class="sub" id="sub"></div>
  <select id="turma" hidden></select>
+ <button class="vt" id="vt"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Relatório da turma</button>
  <input id="q" placeholder="Buscar aluno…" autocomplete="off">
  <div id="list"></div>
  <label class="cfg">Nota mínima <input id="pass" type="number" min="0" step="0.5" value="5"></label>
@@ -121,6 +151,14 @@ aside select{margin:0 12px 8px}
  <button class="b" id="novo" style="margin:8px 12px 12px">Limpar tudo</button>
 </aside>
 <main><div class="wrap" id="view"></div><footer class="foot">Desenvolvido por <strong>Prof. Alexandre Santos</strong> · <a href="https://www.ferramentasdoprofessor.com.br/contato/">Contato</a></footer></main>
+</div>
+<div id="printall"></div>
+<div id="cartao" class="modal" hidden role="dialog" aria-modal="true" aria-label="Cartão para foto">
+ <div class="mbox">
+  <img id="cimg" alt="Cartão com as notas e faltas do aluno">
+  <div class="mtools"><button class="b prim" id="csave">Salvar imagem</button><button class="b" id="cshare" hidden>Compartilhar</button><button class="b" id="cfecha">Fechar</button></div>
+  <div class="n" style="text-align:center">O cartão mostra só este aluno: sem média da turma e sem nomes de colegas.</div>
+ </div>
 </div>
 <script>
 /*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -245,7 +283,7 @@ const status=a=>{if(!ativo(a))return 'var(--mut)';const m=med(a);const baixa=a.d
 
 /* ---------- estado: várias planilhas (bimestres) por turma ---------- */
 const T={};
-let tk=null,pi=0,sk=null,discSel='__media';
+let tk=null,pi=0,sk=null,discSel='__media',modo='aluno';
 const cur=()=>T[tk];
 const per=()=>cur().periods[pi];
 const atual=()=>per().data.idx.get(sk)||null;
@@ -312,9 +350,9 @@ function renderList(){
   const q=$('q').value.trim().toLowerCase();
   $('list').innerHTML=roster().filter(o=>o.nome.toLowerCase().includes(q)).map(o=>{
     const a=per().data.idx.get(o.k);
-    return `<button class="item ${o.k===sk?'sel':''}" data-k="${esc(o.k)}"><span class="dot" style="background:${a?status(a):'var(--mut)'}"></span>${esc(o.nome)}${!a?'<small>sem dados</small>':ativo(a)?'':`<small>${esc(a.sit)}</small>`}</button>`}).join('');
+    return `<button class="item ${o.k===sk&&modo==='aluno'?'sel':''}" data-k="${esc(o.k)}"><span class="dot" style="background:${a?status(a):'var(--mut)'}"></span>${esc(o.nome)}${!a?'<small>sem dados</small>':ativo(a)?'':`<small>${esc(a.sit)}</small>`}</button>`}).join('');
 }
-function go(d){const r=roster(),i=r.findIndex(x=>x.k===sk);sk=r[(i+d+r.length)%r.length].k;renderList();render();const s=document.querySelector('.item.sel');if(s)s.scrollIntoView({block:'nearest'})}
+function go(d){modo='aluno';const r=roster(),i=r.findIndex(x=>x.k===sk);sk=r[(i+d+r.length)%r.length].k;renderList();render();const s=document.querySelector('.item.sel');if(s)s.scrollIntoView({block:'nearest'})}
 
 /* ---------- gráficos (SVG) ---------- */
 const CW=()=>Math.max(300,Math.min(640,($('view').clientWidth||640)-40));
@@ -401,17 +439,43 @@ function evoHtml(){
 }
 function drawEvo(){const e=$('evo');if(e)e.innerHTML=evoHtml()}
 
+/* ---------- auxiliares dos relatórios ---------- */
+const nomeTurma=()=>(DATA.meta['Turma']||'Turma').replace(/^\d+\s*-\s*/,'');
+const phead=()=>`<div class="phead"><span><b>${esc(nomeTurma())}</b>${DATA.meta['Escola']?' · '+esc(DATA.meta['Escola']):''}</span><span>${esc(per().label)}${DATA.meta['Ano Letivo']?' · '+esc(DATA.meta['Ano Letivo']):''}</span></div>`;
+// notas abaixo da mínima e frequências do aluno (mesma regra do quadro "Pontos de atenção")
+function atencao(a,ss){
+  ss=ss||subs;
+  const b=a.d.map((d,i)=>({n:ss[i].nome,v:num(d.m)})).filter(x=>x.v!==null&&x.v<PASS);
+  const fb=a.fp,fa=a.fpa;
+  return {b:b,fb:fb,fa:fa,tem:b.length>0||(fa!==null&&fa<FREQ_MIN)||(fb!==null&&fb<FREQ_MIN)};
+}
+const tabsHtml=()=>`<div class="tabs">${cur().periods.map((p,i)=>`<button class="tab ${i===pi?'on':''}" data-p="${i}">${esc(p.label)}</button>`).join('')}<button class="tab add" data-add="1">+ Adicionar bimestre</button></div>`;
+
 /* ---------- tela do aluno ---------- */
 function render(){
+  $('vt').classList.toggle('on',modo==='turma');
+  if(modo==='turma'){renderTurma();return}
   const a=atual(),ent=roster().find(x=>x.k===sk)||{nome:''};
-  const tabs=`<div class="tabs">${cur().periods.map((p,i)=>`<button class="tab ${i===pi?'on':''}" data-p="${i}">${esc(p.label)}</button>`).join('')}<button class="tab add" data-add="1">+ Adicionar bimestre</button></div>`;
-  const tools=`<div class="tools"><button class="b" id="prev" title="Aluno anterior">←</button><button class="b" id="next" title="Próximo aluno">→</button><button class="b" id="meet">${document.body.classList.contains('meet')?'Mostrar lista':'Modo reunião'}</button><button class="b" id="print">Imprimir</button></div>`;
+  const tabs=tabsHtml();
+  const tools=`<div class="tools"><button class="b" id="prev" title="Aluno anterior">←</button><button class="b" id="next" title="Próximo aluno">→</button><button class="b" id="meet">${document.body.classList.contains('meet')?'Mostrar lista':'Modo reunião'}</button>${a?'<button class="b" id="card" title="Imagem para enviar ao responsável">Cartão para foto</button>':''}<button class="b" id="print">Imprimir</button></div>`;
   if(!a){
-    $('view').innerHTML=`<div class="top"><div><h2>${esc(ent.nome)}</h2></div>${tools}</div>${tabs}<div class="card alert"><b>Sem dados neste bimestre</b><div class="n">${esc(ent.nome)} não consta na planilha do ${esc(per().label)}.</div></div><div id="evo" style="margin-top:14px">${evoHtml()}</div>`;
+    $('view').innerHTML=`${phead()}<div class="top"><div><h2>${esc(ent.nome)}</h2></div>${tools}</div>${tabs}<div class="card alert"><b>Sem dados neste bimestre</b><div class="n">${esc(ent.nome)} não consta na planilha do ${esc(per().label)}.</div></div><div id="evo" style="margin-top:14px">${evoHtml()}</div>`;
     bindTools();document.title='Boletim — '+ent.nome;return;
   }
+  const meta=[a.sit&&`<span class="badge">${esc(a.sit)}</span>`,esc(per().label),esc(DATA.meta['Ano Letivo']||'')].filter(Boolean).join(' · ');
+  $('view').innerHTML=`${phead()}
+  <div class="top"><div><h2>${esc(a.nome)}</h2><div class="meta">${meta}</div></div>${tools}</div>
+  ${tabs}
+  ${corpo(a)}
+  <div id="evo" style="margin-top:14px">${evoHtml()}</div>
+  <div class="hint">Use ← → do teclado para trocar de aluno</div>`;
+  bindTools();
+  document.title='Boletim — '+a.nome;
+}
+// boletim do aluno no bimestre aberto: quadros, pontos de atenção e tabela (usado na tela e em "Imprimir todos")
+function corpo(a){
   const m=med(a);
-  const baixas=a.d.map((d,i)=>({n:subs[i].nome,v:num(d.m)})).filter(x=>x.v!==null&&x.v<PASS);
+  const {b:baixas,fb,fa}=atencao(a);
   const codes=new Set();
   const rows=a.d.map((d,i)=>{
     const v=num(d.m),raw=d.m;
@@ -422,35 +486,195 @@ function render(){
     const f=d.f,ac=d.ac||0,au=subs[i].aulas;
     const notas=[ac?`${ac} compensada${ac==1?'':'s'}`:'',au&&f!==null?`de ${au} aulas`:''].filter(Boolean).join(' · ');
     return `<tr><td>${esc(subs[i].nome)}</td>${nota}<td class="c falta ${f?'':'z'}">${f===null?'—':f}${notas?`<small>${notas}</small>`:''}</td></tr>`}).join('');
-  const fb=a.fp,fa=a.fpa;
   let msg;
   if(!ativo(a)) msg=`<div class="card alert"><b>Situação: ${esc(a.sit)}</b><div class="n">Dados conforme registro do mapão.</div></div>`;
   else if(baixas.length||(fa!==null&&fa<FREQ_MIN)||(fb!==null&&fb<FREQ_MIN)) msg=`<div class="card alert"><b>Pontos de atenção</b><ul>${baixas.map(x=>`<li>${esc(x.n)}: nota <b>${esc(fmt(x.v))}</b> (abaixo de ${esc(fmt(PASS))})</li>`).join('')}${fa!==null&&fa<FREQ_MIN?`<li>Frequência anual de <b>${fmtPct(fa)}</b> (mínimo exigido: ${FREQ_MIN}%)</li>`:''}${fb!==null&&fb<FREQ_MIN?`<li>Frequência no período de <b>${fmtPct(fb)}</b></li>`:''}</ul></div>`;
   else msg=`<div class="card alert ok"><b>Sem pontos de atenção</b><div class="n">Todas as notas a partir de ${esc(fmt(PASS))} e frequência acima de ${FREQ_MIN}%.</div></div>`;
   const legTxt=[...codes].filter(c=>legenda[c]).map(c=>`<span><b>${esc(c)}</b> ${esc(legenda[c].replace(/^[^\s]+\s*/,''))}</span>`).join('');
-  const meta=[a.sit&&`<span class="badge">${esc(a.sit)}</span>`,esc(per().label),esc(DATA.meta['Ano Letivo']||'')].filter(Boolean).join(' · ');
   const stats=[
    `<div class="card stat"><div class="l">Média das notas</div><div class="v" style="color:${m===null?'var(--mut)':cor(m)}">${m===null?'—':fmt(m)}</div><div class="n">Média da turma: ${turmaMed===null?'—':fmt(turmaMed)}</div></div>`,
    fb!==null?`<div class="card stat"><div class="l">Frequência no período</div><div class="v" style="color:${corF(fb)}">${fmtPct(fb)}</div><div class="n">${a.tf} falta${a.tf==1?'':'s'} no período</div></div>`:`<div class="card stat"><div class="l">Faltas no período</div><div class="v">${a.tf}</div></div>`,
    fa!==null?`<div class="card stat"><div class="l">Frequência no ano</div><div class="v" style="color:${corF(fa)}">${fmtPct(fa)}</div><div class="n">${a.fta===null?'':a.fta+' faltas no ano'}</div></div>`:''
   ].join('');
-  $('view').innerHTML=`
-  <div class="top"><div><h2>${esc(a.nome)}</h2><div class="meta">${meta}</div></div>${tools}</div>
-  ${tabs}
-  <div class="stats">${stats}</div>
+  return `<div class="stats">${stats}</div>
   ${msg}
   <div class="card" style="margin-top:14px"><h3>Nota e faltas por disciplina</h3><table class="t"><thead><tr><th>Disciplina</th><th class="c">Nota</th><th class="c">Faltas</th></tr></thead><tbody>${rows}</tbody></table>
-   <div class="leg"><span><b style="color:var(--ok)">■</b> ${esc(fmt(bom()))} ou mais</span><span><b style="color:var(--warn)">■</b> ${esc(fmt(PASS))} a ${esc(fmt(bom()-0.1))}</span><span><b style="color:var(--bad)">■</b> abaixo de ${esc(fmt(PASS))}</span><span>— sem nota lançada</span>${legTxt}</div></div>
-  <div id="evo" style="margin-top:14px">${evoHtml()}</div>
-  <div class="hint">Use ← → do teclado para trocar de aluno</div>`;
-  bindTools();
-  document.title='Boletim — '+a.nome;
+   <div class="leg"><span><b style="color:var(--ok)">■</b> ${esc(fmt(bom()))} ou mais</span><span><b style="color:var(--warn)">■</b> ${esc(fmt(PASS))} a ${esc(fmt(bom()-0.1))}</span><span><b style="color:var(--bad)">■</b> abaixo de ${esc(fmt(PASS))}</span><span>— sem nota lançada</span>${legTxt}</div></div>`;
 }
 function bindTools(){
-  $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
-  $('meet').onclick=()=>{document.body.classList.toggle('meet');$('meet').textContent=document.body.classList.contains('meet')?'Mostrar lista':'Modo reunião'};
-  $('print').onclick=()=>window.print();
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('prev',()=>go(-1));on('next',()=>go(1));
+  on('meet',()=>{document.body.classList.toggle('meet');$('meet').textContent=document.body.classList.contains('meet')?'Mostrar lista':'Modo reunião'});
+  on('print',()=>{document.body.classList.remove('pall');window.print()});
+  on('card',async()=>{const a=atual(),b=$('card');if(!a||b.disabled)return;b.disabled=true;b.textContent='Gerando…';try{await abrirCartao(a)}finally{b.disabled=false;b.textContent='Cartão para foto'}});
+  on('ptodos',imprimirTodos);
+  on('xls',exportar);
 }
+
+/* ---------- relatório da turma ---------- */
+const linkAluno=a=>`<button class="lk" data-k="${esc(norm(a.nome))}">${esc(a.nome)}</button>`;
+function renderTurma(){
+  const at=alunos.filter(ativo),n=at.length;
+  const inf=at.map(a=>Object.assign({a:a,m:med(a)},atencao(a)));
+  const fref=x=>x.fa!==null?x.fa:x.fb!==null?x.fb:101;
+  const risco=inf.filter(x=>x.tem).sort((x,y)=>y.b.length-x.b.length||fref(x)-fref(y)||x.a.nome.localeCompare(y.a.nome,'pt'));
+  const fMed=avg(inf.map(x=>x.fb).filter(v=>v!==null));
+  const temAno=inf.some(x=>x.fa!==null),temPer=inf.some(x=>x.fb!==null);
+  const tools=`<div class="tools"><button class="b" id="print">Imprimir relatório</button><button class="b" id="ptodos" title="Um boletim por página, para todos os alunos ativos">Imprimir todos os boletins</button><button class="b" id="xls">Exportar planilha</button></div>`;
+  const inat=alunos.length-n;
+  const stats=[
+   `<div class="card stat"><div class="l">Alunos ativos</div><div class="v">${n}</div><div class="n">${inat?inat+' transferido'+(inat==1?'':'s')+' ou inativo'+(inat==1?'':'s'):'Nenhum inativo'}</div></div>`,
+   `<div class="card stat"><div class="l">Média da turma</div><div class="v" style="color:${turmaMed===null?'var(--mut)':cor(turmaMed)}">${turmaMed===null?'—':fmt(turmaMed)}</div><div class="n">Média das disciplinas</div></div>`,
+   `<div class="card stat"><div class="l">Com pontos de atenção</div><div class="v" style="color:${risco.length?'var(--bad)':'var(--ok)'}">${risco.length}</div><div class="n">${n?Math.round(risco.length*100/n):0}% dos alunos ativos</div></div>`,
+   fMed!==null?`<div class="card stat"><div class="l">Frequência média</div><div class="v" style="color:${corF(fMed)}">${fmtPct(fMed)}</div><div class="n">No período</div></div>`:''
+  ].join('');
+  const fc=v=>v===null?'<td class="c" style="color:var(--mut)">—</td>':`<td class="c" style="color:${corF(v)};font-weight:700">${fmtPct(v)}</td>`;
+  const tRisco=risco.length?`<div class="scroll"><table class="t tt"><thead><tr><th>Aluno</th><th class="c">Média</th><th>Notas abaixo de ${esc(fmt(PASS))}</th>${temPer?'<th class="c">Freq. período</th>':''}${temAno?'<th class="c">Freq. ano</th>':''}</tr></thead><tbody>${risco.map(x=>`<tr><td>${linkAluno(x.a)}</td><td class="c" style="color:${x.m===null?'var(--mut)':cor(x.m)};font-weight:700">${x.m===null?'—':fmt(x.m)}</td><td>${x.b.length?`<b style="color:var(--bad)">${x.b.length}</b> <small>${x.b.map(b=>esc(b.n)+' ('+esc(fmt(b.v))+')').join(', ')}</small>`:'<span style="color:var(--mut)">—</span>'}</td>${temPer?fc(x.fb):''}${temAno?fc(x.fa):''}</tr>`).join('')}</tbody></table></div>`
+    :`<div class="n">Nenhum aluno ativo com nota abaixo de ${esc(fmt(PASS))} ou frequência abaixo de ${FREQ_MIN}%.</div>`;
+  const disc=subs.map((s,i)=>{
+    const raws=at.map(a=>a.d[i].m),vs=raws.map(num).filter(v=>v!==null);
+    return {s:s,m:classAvg[i],t:vs.length,ok:vs.filter(v=>v>=bom()).length,wa:vs.filter(v=>v>=PASS&&v<bom()).length,ba:vs.filter(v=>v<PASS).length,sn:raws.filter(r=>r===null||r==='-').length};
+  });
+  const seg=(q,t,c)=>q?`<i style="width:${(q*100/t).toFixed(1)}%;background:${c}"></i>`:'';
+  const tDisc=`<div class="scroll"><table class="t tt"><thead><tr><th>Disciplina</th><th class="c">Média</th><th class="c">Abaixo de ${esc(fmt(PASS))}</th><th class="c hide-sm">Sem nota</th><th class="hide-sm">Distribuição</th></tr></thead><tbody>${disc.map(d=>`<tr><td>${esc(d.s.nome)}</td><td class="c" style="color:${d.m===null?'var(--mut)':cor(d.m)};font-weight:700">${d.m===null?'—':fmt(d.m)}</td><td class="c" style="${d.ba?'color:var(--bad);font-weight:700':'color:var(--mut)'}">${d.ba}</td><td class="c hide-sm" style="color:var(--mut)">${d.sn||'—'}</td><td class="hide-sm">${d.t?`<div class="dist" title="${d.ok} com ${fmt(bom())} ou mais · ${d.wa} entre ${fmt(PASS)} e ${fmt(bom()-0.1)} · ${d.ba} abaixo de ${fmt(PASS)}">${seg(d.ok,d.t,'var(--ok)')}${seg(d.wa,d.t,'var(--warn)')}${seg(d.ba,d.t,'var(--bad)')}</div>`:''}</td></tr>`).join('')}</tbody></table></div>
+   <div class="leg"><span><b style="color:var(--ok)">■</b> ${esc(fmt(bom()))} ou mais</span><span><b style="color:var(--warn)">■</b> ${esc(fmt(PASS))} a ${esc(fmt(bom()-0.1))}</span><span><b style="color:var(--bad)">■</b> abaixo de ${esc(fmt(PASS))}</span></div>`;
+  const falt=inf.filter(x=>x.a.tf>0).sort((x,y)=>y.a.tf-x.a.tf||x.a.nome.localeCompare(y.a.nome,'pt')).slice(0,10);
+  const tFal=falt.length?`<div class="scroll"><table class="t tt"><thead><tr><th>Aluno</th><th class="c">Faltas</th>${temPer?'<th class="c">Freq. período</th>':''}</tr></thead><tbody>${falt.map(x=>`<tr><td>${linkAluno(x.a)}</td><td class="c" style="font-weight:700">${x.a.tf}</td>${temPer?fc(x.fb):''}</tr>`).join('')}</tbody></table></div>`:'<div class="n">Nenhuma falta registrada no período.</div>';
+  // evolução da turma, quando há mais de um bimestre
+  let evo='';
+  const ps=cur().periods;
+  if(ps.length>1){
+    const labels=ps.map(p=>p.curto);
+    const meds=ps.map(p=>p.data.turmaMed);
+    const att=ps.map(p=>p.data.alunos.filter(ativo).filter(a=>atencao(a,p.data.subs).tem).length);
+    const ymax=Math.max(10,Math.ceil(Math.max(0,...meds.filter(v=>v!==null))));
+    evo=`<div class="card evo" style="margin-top:14px"><h3>Evolução da turma</h3>
+     ${linhas(labels,[{vals:meds,cor:'var(--acc)',w:3.5,r:5,dash:false,lab:true}],ymax,PASS,'Média da turma por bimestre: '+labels.map((l,i)=>l+' '+(meds[i]===null?'sem nota':fmt(meds[i]))).join(', '))}
+     <div class="leg"><span><b style="color:var(--acc)">●</b> Média da turma</span><span><b style="color:var(--bad)">┄</b> Nota mínima (${esc(fmt(PASS))})</span></div>
+     <h3 style="margin-top:22px">Alunos com pontos de atenção por bimestre</h3>${barras(labels,att,'Alunos com pontos de atenção por bimestre: '+labels.map((l,i)=>l+' '+att[i]).join(', '))}</div>`;
+  }
+  $('view').innerHTML=`${phead()}
+  <div class="top"><div><h2>Relatório da turma</h2><div class="meta">${esc(nomeTurma())} · ${esc(per().label)}${DATA.meta['Ano Letivo']?' · '+esc(DATA.meta['Ano Letivo']):''}</div></div>${tools}</div>
+  ${tabsHtml()}
+  <div class="stats">${stats}</div>
+  <div class="card"><h3>Alunos com pontos de atenção</h3>${tRisco}</div>
+  <div class="grid2">
+   <div class="card"><h3>Desempenho por disciplina</h3>${tDisc}</div>
+   <div class="card"><h3>Mais faltas no período</h3>${tFal}</div>
+  </div>
+  ${evo}
+  <div class="hint">Clique no nome de um aluno para abrir o boletim dele</div>`;
+  bindTools();
+  document.title='Relatório — '+nomeTurma();
+}
+
+/* ---------- imprimir todos os boletins ---------- */
+function imprimirTodos(){
+  const lista=roster().map(o=>per().data.idx.get(o.k)).filter(a=>a&&ativo(a));
+  $('printall').innerHTML=lista.map(a=>`<section class="pg">${phead()}<div class="top"><div><h2>${esc(a.nome)}</h2><div class="meta">${esc(per().label)}${DATA.meta['Ano Letivo']?' · '+esc(DATA.meta['Ano Letivo']):''}</div></div></div>${corpo(a)}</section>`).join('');
+  document.body.classList.add('pall');
+  window.print();
+}
+addEventListener('afterprint',()=>{if(document.body.classList.contains('pall')){document.body.classList.remove('pall');$('printall').innerHTML=''}});
+
+/* ---------- exportar resumo (.xlsx) ---------- */
+const r1d=n=>n===null||n===undefined?'':Math.round(n*10)/10;
+function exportar(){
+  const vz=v=>v===null||v===undefined?'':v;
+  const r1=[['Aluno','Situação','Média',`Notas abaixo de ${fmt(PASS)}`,'Disciplinas abaixo','Faltas no período','Frequência no período (%)','Faltas no ano','Frequência no ano (%)','Ponto de atenção']];
+  alunos.forEach(a=>{const x=atencao(a);r1.push([a.nome,a.sit||'',r1d(med(a)),x.b.length,x.b.map(b=>`${b.n} (${fmt(b.v)})`).join('; '),vz(a.tf),x.fb===null?'':Math.round(x.fb),vz(a.fta),x.fa===null?'':Math.round(x.fa),!ativo(a)?'':x.tem?'Sim':'Não'])});
+  const r2=[['Aluno',...subs.map(s=>s.nome),'Média']];
+  alunos.forEach(a=>r2.push([a.nome,...a.d.map(d=>{const v=num(d.m);return v!==null?v:(d.m&&d.m!=='-'?d.m:'')}),r1d(med(a))]));
+  const r3=[['Aluno',...subs.map(s=>s.nome),'Total']];
+  alunos.forEach(a=>r3.push([a.nome,...a.d.map(d=>vz(d.f)),vz(a.tf)]));
+  const at=alunos.filter(ativo);
+  const r4=[['Disciplina','Aulas dadas','Média da turma',`Alunos abaixo de ${fmt(PASS)}`,'Sem nota']];
+  subs.forEach((s,i)=>{const raws=at.map(a=>a.d[i].m);r4.push([s.nome,vz(s.aulas),r1d(classAvg[i]),raws.map(num).filter(v=>v!==null&&v<PASS).length,raws.filter(r=>r===null||r==='-').length])});
+  const wb=XLSX.utils.book_new();
+  [['Resumo',r1],['Notas',r2],['Faltas',r3],['Disciplinas',r4]].forEach(([nome,r])=>{
+    const ws=XLSX.utils.aoa_to_sheet(r);
+    ws['!cols']=r[0].map((_,c)=>({wch:Math.min(40,Math.max(8,...r.map(l=>String(l[c]==null?'':l[c]).length+2)))}));
+    XLSX.utils.book_append_sheet(wb,ws,nome);
+  });
+  XLSX.writeFile(wb,`Resumo ${nomeTurma()} - ${per().label}.xlsx`.replace(/[\\/:*?"<>|]/g,'-'));
+}
+
+/* ---------- cartão para foto (PNG) ---------- */
+// só o aluno em foco: sem média da turma e sem nomes de outros alunos
+const HEX={'var(--ok)':'#059669','var(--warn)':'#d97706','var(--bad)':'#e11d48','var(--mut)':'#475569'};
+let cartaoUrl=null,cartaoFile=null;
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function corta(x,s,max){s=String(s);if(x.measureText(s).width<=max)return s;while(s.length>1&&x.measureText(s+'…').width>max)s=s.slice(0,-1);return s.trimEnd()+'…'}
+function quebra(x,s,max){const ws=String(s).split(/\s+/),ls=[];let l='';ws.forEach(w=>{const t=l?l+' '+w:w;if(l&&x.measureText(t).width>max){ls.push(l);l=w}else l=t});if(l)ls.push(l);return ls}
+async function desenharCartao(a){
+  try{await document.fonts.ready}catch(e){}
+  const F='"Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif';
+  const W=1080,P=56,IW=W-2*P,RH=68;
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  const m=med(a),{b:baixas,fb,fa}=atencao(a);
+  x.font=`800 54px ${F}`;const nomeL=quebra(x,a.nome,IW).slice(0,3);
+  const msgs=!ativo(a)?['Situação: '+a.sit]:[...baixas.map(b=>`${b.n}: nota ${fmt(b.v)} (abaixo de ${fmt(PASS)})`),...(fa!==null&&fa<FREQ_MIN?[`Frequência no ano: ${fmtPct(fa)} (mínimo ${FREQ_MIN}%)`]:[]),...(fb!==null&&fb<FREQ_MIN?[`Frequência no período: ${fmtPct(fb)}`]:[])];
+  x.font=`500 26px ${F}`;const msgL=msgs.flatMap(t=>quebra(x,'• '+t,IW-56).map((l,i)=>i?'   '+l:l));
+  const boxH=msgL.length?70+msgL.length*40:96;
+  const H=210+40+nomeL.length*64+30+170+40+56+a.d.length*RH+36+boxH+110;
+  c.width=W;c.height=H;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  // faixa de topo
+  x.fillStyle='#4f46e5';x.fillRect(0,0,W,210);
+  x.textBaseline='alphabetic';x.textAlign='left';
+  x.fillStyle='#c7d2fe';x.font=`700 26px ${F}`;x.fillText(['BOLETIM',per().label,DATA.meta['Ano Letivo']].filter(Boolean).join(' · ').toUpperCase(),P,72);
+  x.fillStyle='#fff';x.font=`800 40px ${F}`;x.fillText(corta(x,nomeTurma(),IW),P,124);
+  if(DATA.meta['Escola']){x.fillStyle='#e0e7ff';x.font=`500 26px ${F}`;x.fillText(corta(x,DATA.meta['Escola'],IW),P,170)}
+  let y=210+40;
+  x.fillStyle='#0f172a';x.font=`800 54px ${F}`;nomeL.forEach(l=>{y+=64;x.fillText(l,P,y-10)});
+  y+=30;
+  // quadros
+  const box=[{l:'Média das notas',v:m===null?'—':fmt(m),c:m===null?'#475569':HEX[cor(m)]}];
+  if(fb!==null)box.push({l:'Frequência no período',v:fmtPct(fb),c:HEX[corF(fb)]});else box.push({l:'Faltas no período',v:String(a.tf),c:'#0f172a'});
+  if(fa!==null)box.push({l:'Frequência no ano',v:fmtPct(fa),c:HEX[corF(fa)]});
+  const g=20,bw=(IW-g*(box.length-1))/box.length;
+  box.forEach((b,i)=>{const bx=P+i*(bw+g);x.fillStyle='#f8fafc';rr(x,bx,y,bw,170,28);x.fill();x.strokeStyle='#e2e8f0';x.lineWidth=2;x.stroke();
+    x.fillStyle='#475569';x.font=`600 24px ${F}`;x.fillText(corta(x,b.l,bw-48),bx+24,y+50);
+    x.fillStyle=b.c;x.font=`800 66px ${F}`;x.fillText(b.v,bx+24,y+132)});
+  y+=170+40;
+  // tabela
+  const cN=P+IW-250,cF=P+IW-80;
+  x.fillStyle='#475569';x.font=`700 22px ${F}`;x.fillText('DISCIPLINA',P+16,y+30);x.textAlign='center';x.fillText('NOTA',cN,y+30);x.fillText('FALTAS',cF,y+30);x.textAlign='left';
+  x.fillStyle='#e2e8f0';x.fillRect(P,y+50,IW,3);y+=56;
+  a.d.forEach((d,i)=>{
+    if(i%2){x.fillStyle='#f8fafc';x.fillRect(P,y,IW,RH)}
+    const v=num(d.m),raw=d.m&&d.m!=='-'?d.m:'—';
+    x.fillStyle='#0f172a';x.font=`500 28px ${F}`;x.fillText(corta(x,subs[i].nome,cN-P-90),P+16,y+44);
+    x.textAlign='center';
+    x.fillStyle=v!==null?HEX[cor(v)]:'#475569';x.font=`800 34px ${F}`;x.fillText(v!==null?String(raw):raw,cN,y+46);
+    x.fillStyle=d.f?'#0f172a':'#94a3b8';x.font=`${d.f?700:500} 30px ${F}`;x.fillText(d.f===null?'—':String(d.f),cF,y+45);
+    x.textAlign='left';y+=RH;
+  });
+  y+=36;
+  // pontos de atenção
+  const alerta=msgs.length>0;
+  x.fillStyle=alerta?'#fff1f2':'#ecfdf5';rr(x,P,y,IW,boxH,28);x.fill();x.strokeStyle=alerta?'#fecdd3':'#a7f3d0';x.lineWidth=2;x.stroke();
+  x.fillStyle=alerta?'#be123c':'#047857';x.font=`800 28px ${F}`;
+  if(alerta){x.fillText(ativo(a)?'Pontos de atenção':'Situação',P+28,y+48);x.fillStyle='#0f172a';x.font=`500 26px ${F}`;msgL.forEach((t,i)=>x.fillText(t,P+28,y+94+i*40))}
+  else{x.fillText('Sem pontos de atenção',P+28,y+58)}
+  y+=boxH;
+  x.fillStyle='#94a3b8';x.font=`500 22px ${F}`;x.textAlign='center';x.fillText('Notas Mapão · Ferramentas do Professor · '+new Date().toLocaleDateString('pt-BR'),W/2,H-44);
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function abrirCartao(a){
+  const blob=await desenharCartao(a);if(!blob)return;
+  if(cartaoUrl)URL.revokeObjectURL(cartaoUrl);
+  cartaoUrl=URL.createObjectURL(blob);
+  cartaoFile=new File([blob],('Boletim '+a.nome+' - '+per().label+'.png').replace(/[\\/:*?"<>|]/g,'-'),{type:'image/png'});
+  $('cimg').src=cartaoUrl;
+  $('cshare').hidden=!(navigator.canShare&&navigator.canShare({files:[cartaoFile]}));
+  $('cartao').hidden=false;$('csave').focus();
+}
+function fecharCartao(){$('cartao').hidden=true;$('cimg').removeAttribute('src')}
+$('csave').onclick=()=>{const l=document.createElement('a');l.href=cartaoUrl;l.download=cartaoFile.name;document.body.appendChild(l);l.click();l.remove()};
+$('cshare').onclick=async()=>{try{await navigator.share({files:[cartaoFile],title:cartaoFile.name})}catch(e){}};
+$('cfecha').onclick=fecharCartao;
+$('cartao').onclick=e=>{if(e.target===$('cartao'))fecharCartao()};
 
 /* ---------- carregar planilhas ---------- */
 function aviso(m){
@@ -471,7 +695,7 @@ async function handle(files){
 }
 function limpar(){
   Object.keys(T).forEach(k=>delete T[k]);
-  tk=null;sk=null;pi=0;discSel='__media';DATA=alunos=null;
+  tk=null;sk=null;pi=0;discSel='__media';modo='aluno';DATA=alunos=null;
   document.body.classList.remove('meet');$('view').innerHTML='';$('list').innerHTML='';
   document.title='Notas Mapão';$('app').hidden=true;$('up').hidden=false;
 }
@@ -484,9 +708,12 @@ const dz=$('drop');
 addEventListener('drop',e=>handle(e.dataTransfer.files));
 $('novo').onclick=()=>{if(confirm('Remover todas as planilhas carregadas?'))limpar()};
 $('turma').onchange=e=>{sk=null;mostrar(e.target.value,null)};
-$('list').onclick=e=>{const b=e.target.closest('.item');if(b){sk=b.dataset.k;renderList();render()}};
+$('list').onclick=e=>{const b=e.target.closest('.item');if(b){sk=b.dataset.k;modo='aluno';renderList();render()}};
+$('vt').onclick=()=>{modo='turma';renderList();render();$('view').parentNode.scrollTop=0};
 $('view').onclick=e=>{
   if(e.target.closest('[data-add]')){$('file').click();return}
+  const l=e.target.closest('.lk[data-k]');
+  if(l){sk=l.dataset.k;modo='aluno';renderList();render();$('view').parentNode.scrollTop=0;const s=document.querySelector('.item.sel');if(s)s.scrollIntoView({block:'nearest'});return}
   const b=e.target.closest('.tab[data-p]');
   if(b){pi=+b.dataset.p;setGlobals();renderHeader();renderList();render()}
 };
@@ -494,7 +721,7 @@ $('view').onchange=e=>{if(e.target.id==='disc'){discSel=e.target.value;drawEvo()
 $('q').oninput=renderList;
 $('pass').onchange=()=>{const n=num($('pass').value);if(n!==null&&n>=0){PASS=n;if(tk){renderList();render()}}};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tk)drawEvo()},150)});
-addEventListener('keydown',e=>{if(!tk||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+addEventListener('keydown',e=>{if(!$('cartao').hidden){if(e.key==='Escape')fecharCartao();return}if(!tk||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 </script>
 <script data-goatcounter="https://notasmapao.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body></html>

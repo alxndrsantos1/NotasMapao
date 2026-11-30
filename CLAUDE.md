@@ -16,6 +16,9 @@ Mostra a nota e as faltas de cada aluno a partir da planilha do mapão (`.xlsx`)
 ## Recursos
 - Evolução por bimestre: gráficos em SVG gerados à mão (`linhas()` e `barras()`), sem biblioteca.
 - Cartão do aluno ("Cartão para foto"): imagem PNG desenhada em `<canvas>` (`desenharCartao()`), com salvar e compartilhar. Mostra só o aluno em foco, **sem média da turma e sem nomes de outros alunos**.
+- Relatório da turma (botão "Relatório da turma" na lateral, `renderTurma()`): alunos com pontos de atenção, desempenho por disciplina, mais faltas e evolução da turma. A regra de "ponto de atenção" fica em `atencao()` e é a mesma do boletim.
+- Impressão: cabeçalho `.phead` (só no papel), A4 com cores. "Imprimir todos os boletins" monta um boletim por página em `#printall` (`imprimirTodos()`), reaproveitando `corpo()`.
+- "Exportar planilha" (`exportar()`): .xlsx com as abas Resumo, Notas, Faltas e Disciplinas, gerado pela SheetJS embutida.
 - Nota mínima configurável na lateral (padrão 5). Frequência mínima fixa em 75%.
 
 ## Cuidados

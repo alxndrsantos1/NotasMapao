@@ -18,7 +18,7 @@ Mostra a nota e as faltas de cada aluno a partir da planilha do mapão (`.xlsx`)
 - Cartão do aluno ("Cartão para foto"): imagem PNG desenhada em `<canvas>` (`desenharCartao()`), com salvar e compartilhar. Mostra só o aluno em foco, **sem média da turma e sem nomes de outros alunos**.
 - Relatório da turma (botão "Relatório da turma" na lateral, `renderTurma()`): alunos com pontos de atenção, desempenho por disciplina, mais faltas e evolução da turma. A regra de "ponto de atenção" fica em `atencao()` e é a mesma do boletim.
 - Impressão: cabeçalho `.phead` (só no papel), A4 com cores. "Imprimir todos os boletins" monta um boletim por página em `#printall` (`imprimirTodos()`), reaproveitando `corpo()`.
-- "Exportar planilha" (`exportar()`): .xlsx com as abas Resumo, Notas, Faltas e Disciplinas, gerado pela SheetJS embutida.
+- "Exportar planilha" (`exportar()` → `planilhaResumo()` → `montarXlsx()`): .xlsx formatado com as abas Resumo, Notas, Faltas e Disciplinas. Cada aba tem cabeçalho com turma, escola, bimestre e data, cores nas notas e frequências, painel congelado, filtro e impressão em paisagem. **Não usa a SheetJS para gravar** (a versão gratuita não grava formatação): o XML do Office e o zip são montados à mão no padrão mais básico (textos compartilhados, sem fórmulas, zip sem compressão) para abrir em qualquer leitor. Testado no Excel (abre sem reparo e converte para .xls), openpyxl e SheetJS.
 - Nota mínima configurável na lateral (padrão 5). Frequência mínima fixa em 75%.
 
 ## Cuidados

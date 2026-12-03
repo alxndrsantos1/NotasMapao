@@ -29,11 +29,15 @@ Mostra a nota e as faltas de cada aluno a partir da planilha do mapão (`.xlsx`)
 - Tudo em português do Brasil (interface, textos, commits e respostas).
 - Público: professores da rede estadual de SP (usam no computador e no celular, em redes de escola). Mantenha a interface simples e legível.
 
-## Identidade visual (igual em todas as Ferramentas do Professor)
-- Paleta índigo: botão principal `#4f46e5` (hover `#4338ca`), fundos suaves `#eef2ff`, texto `#0f172a` e `#475569`, bordas `#e2e8f0`.
-- Fonte Plus Jakarta Sans (Google Fonts), fundo em degradê `#eef2ff` → `#fff` → `#faf5ff` com manchas de cor desfocadas.
-- Cartões com cantos bem arredondados (24 a 28 px), botões e abas em formato pill (totalmente arredondados), ícones SVG no estilo Lucide.
-- Só tema claro (sem modo escuro).
+## Identidade visual "diário de classe" (padrão novo das Ferramentas do Professor, começou pelo Notas Mapão)
+- Ideia: parecer material de escola (caderneta, ficha, diário), não um app genérico. Folhas brancas sobre fundo cinza-claro, linhas de pauta e notas escritas em "tinta".
+- Cores (variáveis no `:root`): fundo `#f4f6f8`, folha `#fff`, tinta (texto) `#172033`, grafite (texto secundário) `#4f5b6c`, bordas `#d5dce5`, pauta (linhas de tabela e lista) `#dfe6ef`.
+- Verde-lousa para ações e seleção: botão principal `#1f5c45` (hover `#174634`), fundo suave `#e7f0eb`, foco `rgba(31,92,69,.28)`.
+- Notas e frequências em tinta: azul-caneta `#1f4fbf` = tudo certo ("nota azul"), ocre `#b45309` = perto do limite, vermelho-caneta `#c81e3a` = abaixo da mínima. Não use verde para "ok": verde é a cor das ações.
+- Fontes (Google Fonts): Source Serif 4 (600/700) em títulos, nome do aluno e números grandes (notas, médias, frequências); Public Sans (400/600/700) no resto. Evite Atkinson Hyperlegible: o zero dela é cortado e parece "Ø" nas notas e faltas.
+- Formas: cantos de 6 px (8 px na área de soltar arquivo e no modal), bordas de 1 px, sem sombras (só no aviso flutuante), sem degradês e sem manchas desfocadas. Tabelas com cabeçalho sublinhado em tinta e colunas separadas por linhas finas, como a grade do diário. Abas como abas de fichário (aba ativa branca com filete verde no topo). Avisos com faixa colorida à esquerda, não caixas coloridas.
+- Evite os vícios de "cara de IA": rótulos em CAIXA ALTA, degradê roxo, tudo em pílula, cartões iguais com sombra.
+- Ícones SVG no estilo Lucide. Só tema claro (sem modo escuro).
 - Barra de topo com o logo do site e o botão "Ferramentas do Professor" que volta para `https://www.ferramentasdoprofessor.com.br/`.
 - Rodapé: "Desenvolvido por Prof. Alexandre Santos" + link "Contato" para `https://www.ferramentasdoprofessor.com.br/contato/`. Não escreva "Especialista" no nome.
 - Cores semânticas das etiquetas: âmbar = notas e faltas, azul-céu = AVA/fechamento, roxo = orientação, esmeralda = estágio.
